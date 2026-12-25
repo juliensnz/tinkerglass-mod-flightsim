@@ -10,3 +10,4 @@ __pycache__/
 *.o
 *.so
 *.zip
+!betaflight/src/main/build/
