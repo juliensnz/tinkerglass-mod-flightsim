@@ -6,13 +6,19 @@ A small FPV simulator that runs on the goggles, flown with an ExpressLRS radio o
 radio ─► its ExpressLRS module (Wi-Fi mode) ))) UDP, stick positions ))) goggles' Wi-Fi (Network mod) ─► flightsim
 ```
 
-![Canyon, behind the ghost of the best run](docs/screenshots/canyon.jpg)
+[![Watch the demo on YouTube](https://img.youtube.com/vi/tGE7qOD4a0A/maxresdefault.jpg)](https://youtu.be/tGE7qOD4a0A)
 
-| | | |
+**[Watch the demo on YouTube](https://youtu.be/tGE7qOD4a0A)**: a lap flown on the goggles, then the autopilot in the other races.
+
+| Meadow | Crossover | Downtown |
 |---|---|---|
-| ![Crossover](docs/screenshots/crossover.jpg) | ![Towers](docs/screenshots/towers.jpg) | ![Foundry](docs/screenshots/foundry.jpg) |
+| ![Meadow](docs/screenshots/meadow.jpg) | ![Crossover](docs/screenshots/crossover.jpg) | ![Downtown](docs/screenshots/downtown.jpg) |
+| **Canyon** | **Slalom** | **Towers** |
+| ![Canyon](docs/screenshots/canyon.jpg) | ![Slalom](docs/screenshots/slalom.jpg) | ![Towers](docs/screenshots/towers.jpg) |
+| **Foundry** | | |
+| ![Foundry](docs/screenshots/foundry.jpg) | | |
 
-(Drawn by the sim's own code on a computer.)
+The video and the pictures were drawn by the sim's own code on a computer, at a steady 60 frames a second.
 
 Status: **alpha.** Flown on the goggles (firmware 01.00.1600) with a RadioMaster Pocket. With the autopilot most races run
 at 58 to 59 frames a second, Downtown at 55 and Canyon at 50. The Wi-Fi's delay and jitter are still to be measured.
