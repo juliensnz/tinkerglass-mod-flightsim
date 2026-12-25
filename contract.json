@@ -1,0 +1,26 @@
+{
+  "$comment": "The Flight Sim mod's own values; docs/mods.md \"A mod's own contract\".",
+  "flightsim_elrs": {
+    "$comment": "ExpressLRS's Wi-Fi joystick (its src/lib/WIFI/wifiJoystick.h, version 1; in releases from 3.4.0): UDP port of its broadcast and of the channel frames, its HTTP port, the frame interval asked for. begin_ms: between two asks while no frames come. lost_ms without a frame is a lost link (motors off); after forget_ms the module is searched for anew. http_ms: the longest wait for a connection or an answer.",
+    "udp_port": 11000,
+    "http_port": 80,
+    "interval_us": 4000,
+    "channels": 8,
+    "begin_ms": 2000,
+    "lost_ms": 300,
+    "forget_ms": 10000,
+    "http_ms": 1000
+  },
+  "flightsim": {
+    "$comment": "threads: that draw. The goggles have four Cortex-A55, but DJI's media service keeps one half busy: measured (2026-12-25), 3 draw a frame in 8.3 ms and 4 in 9.7, as all wait for the one that shares its core. stats_ms: how often the frame times go to the log, which is on flash. network_state: the Network mod's state file in the run root (its README), read only to say what is missing. lost_shown_ms: how long a lost link is shown over the flight before the demo returns. race_file: the race flown last, in the mod's data folder, beside each race's best laps (src/courses.h, src/race.c). split_shown_ms: how long a gate's time is shown. slow_fps, slow_times: with the Auto picture, so many half seconds in a row below that rate make the picture smaller.",
+    "threads": 3,
+    "frame_us": 16667,
+    "stats_ms": 60000,
+    "network_state": "network/network.state",
+    "lost_shown_ms": 5000,
+    "race_file": "last-race",
+    "split_shown_ms": 2500,
+    "slow_fps": 57,
+    "slow_times": 4
+  }
+}

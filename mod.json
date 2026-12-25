@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "sdk": "^1.0.0",
+  "id": "flightsim",
+  "name": "Flight Sim",
+  "version": "0.6.4",
+  "summary": "A small FPV simulator on the goggles, flown with your ExpressLRS radio over Wi-Fi.",
+  "description": "Fly a freestyle quad through seven races, from an easy field to city streets, a canyon and a yard of moving obstacles, on the goggles alone: no PC and no cable. The sticks come from the radio's ExpressLRS module (ESP32-based, 3.4.0 or later) over its own Wi-Fi joystick. Join the module's Wi-Fi with the Network mod, start Wi-Fi on the module, open Flight Sim. Acro or angle mode, lap and gate times with your best laps kept, a ghost of the best one and medals to win, adjustable rates, camera angle and field of view.",
+  "images": ["docs/screenshots/canyon.jpg", "docs/screenshots/towers.jpg"],
+  "authors": [{ "name": "Julien Sanchez", "github": "https://github.com/juliensnz" }],
+  "license": "AGPL-3.0-or-later",
+  "links": {
+    "source": "https://github.com/juliensnz/tinkerglass-mod-flightsim",
+    "issues": "https://github.com/juliensnz/tinkerglass-mod-flightsim/issues"
+  },
+  "platforms": { "zv902": "1.0.1600" },
+  "requires": { "core.menu": "^1.0.0", "network": "^0.3.0" },
+  "default": false,
+  "maturity": "alpha",
+  "capabilities": [
+    "takes the screen and the buttons while it is open",
+    "listens on UDP port 11000 and asks the radio's ExpressLRS module over HTTP to send its stick positions, on whatever network the goggles are on",
+    "reads the Network mod's state",
+    "keeps your best laps in its data folder"
+  ],
+  "build": {
+    "bins": {
+      "flightsim": { "src": ["src/*.c"], "use": ["ui"], "libs": ["m"], "cflags": ["-O3", "-fno-math-errno", "-fno-trapping-math"] }
+    }
+  },
+  "menu": [
+    { "label": "Flight Sim", "subtitle": "Fly with your ExpressLRS radio", "run": "flightsim", "args": [], "priority": 300, "kind": "app" }
+  ],
+  "config": {
+    "mode": { "type": "enum", "label": "Flight mode", "default": "Acro", "options": ["Acro", "Angle"], "live": true, "help": "Angle levels the quad when the sticks are centred. Settings count from the next start of the sim." },
+    "camera_tilt": { "type": "int", "label": "Camera angle", "default": 25, "min": 0, "max": 60, "step": 5, "unit": "deg", "live": true, "help": "Up and Down change it in flight, until you leave." },
+    "fov": { "type": "int", "label": "Field of view", "default": 110, "min": 80, "max": 140, "step": 5, "unit": "deg", "live": true, "help": "Of the camera, side to side." },
+    "max_rate": { "type": "int", "label": "Max rate", "default": 700, "min": 300, "max": 1200, "step": 50, "unit": "deg/s", "live": true, "help": "How fast the quad turns at full stick." },
+    "expo": { "type": "int", "label": "Expo", "default": 40, "min": 0, "max": 90, "step": 5, "unit": "%", "live": true, "help": "Softer around the centre of the sticks." },
+    "arm": { "type": "enum", "label": "Arm switch", "default": "AUX1", "options": ["AUX1", "Not needed"], "live": true, "help": "AUX1 (channel 5) arms, as ExpressLRS has it. Not needed: armed as soon as the throttle is down." },
+    "order": { "type": "enum", "label": "Channel order", "default": "AETR", "options": ["AETR", "TAER"], "live": true, "help": "The radio's channels 1 to 4." },
+    "ghost": { "type": "bool", "label": "Ghost", "default": true, "live": true, "help": "Your best lap flies along as a blue quad." },
+    "detail": { "type": "enum", "label": "Picture", "default": "Auto", "options": ["Auto", "Normal", "Low"], "live": true, "help": "Normal draws 960x540, Low 640x360 for more frames a second. Auto begins with Normal and goes to Low if that is too slow." },
+    "address": { "type": "string", "label": "Module address", "default": "", "live": true, "help": "Empty finds the module by itself. Else its IP address: 10.0.0.1 on the module's own Wi-Fi." }
+  }
+}
