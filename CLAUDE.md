@@ -15,6 +15,7 @@ This repository lives in `mods-external/flightsim` of a tinkerglass checkout and
 | `tools/push.sh` | build and load into the goggles' RAM (skill `goggles-push`) |
 | `tools/fps.sh "<course> <game>" ...` | frame rates on the goggles (skill `goggles-fps`) |
 | `tools/shots.sh [scan]` | the README's pictures (skill `readme-shots`) |
+| `tools/video.sh [shot <n>\|scan]` | the demo video, with its music (skill `demo-video`) |
 | `(cd ../.. && ./tg logs --mod=flightsim)` | its log |
 
 A tinkerglass newer than 0.4.0 has no `./tg`: there it is `pnpm tg`. The scripts in `tools/` find either.
