@@ -38,9 +38,14 @@ it runs at 56 to 58 frames a second, whatever the game and course. Heavy scenes 
 - Goggles 3, and the Network mod.
 - An ExpressLRS TX module with an ESP32, firmware 3.4.0 or later (the first release with its "Wi-Fi joystick").
 
+## Installing
+
+From the [tinkerglass web app](https://tinkerglass.org/app/): turn on **Developer mode** and tick **Show and install
+untrusted mods**, as this is an alpha mod by a third party. It needs a tinkerglass with SDK 1.9.0 or later.
+
 ## Using it
 
-1. Once, on the computer: `./tg network --mode=join --ssid="ExpressLRS TX" --psk=expresslrs` (or the Network panel of
+1. Once, on the computer: `tg network --mode=join --ssid="ExpressLRS TX" --psk=expresslrs` (or the Network panel of
    the web app). The other way round works too: leave Network on **Hotspot** (2.4 GHz) and give the module the hotspot's
    name and password as its home network; or let both join the Wi-Fi you have.
 2. On the radio: **ExpressLRS Lua > WiFi Connectivity > Enable WiFi**. The module stops its own radio link then: no
@@ -160,21 +165,25 @@ The goggles do not go to sleep while you fly, nor for 5 minutes after the last s
 - `src/main.c`: the loop, through the SDK's `tg_ui`.
 - `src/overlay.c`: the text over the picture, redrawn only when it changes.
 
-The log (`./tg logs --mod=flightsim`) says once a minute and at the end how long the parts of a frame took.
+The log (`tg logs --mod=flightsim`) says once a minute and at the end how long the parts of a frame took.
 
 ## Build and test
 
-The sim draws straight into the display's frame (`tg_ui_frame_get`), which tinkerglass does not have yet: until it does,
-apply [the patch](patches/tinkerglass-ui-frame.patch), made against tinkerglass `4baec71d`. In a
-[tinkerglass](https://github.com/tinkerglass-org/tinkerglass) checkout:
+The sim draws straight into the display's frame (`tg_ui_frame_get`), which tinkerglass does not have yet: it is
+[proposed there](https://github.com/tinkerglass-org/tinkerglass/pull/333). Until it is merged, build with that branch
+(Node 24, pnpm and the Android NDK):
 
 ```sh
+git clone -b users/juliensnz/ui-video-frames https://github.com/juliensnz/tinkerglass
+cd tinkerglass && pnpm install
 git clone https://github.com/juliensnz/tinkerglass-mod-flightsim mods-external/flightsim
-git apply mods-external/flightsim/patches/tinkerglass-ui-frame.patch
-./tg dev build --experimental
-npx tsx --test mods-external/flightsim/test/*.test.ts      # TG_ASAN=1: with the sanitizers
-./tg dev push flightsim                                    # RAM install; a reboot undoes it
+pnpm tg dev build --experimental
+mods-external/flightsim/tools/test.sh                      # with the sanitizers
+pnpm tg dev push flightsim --allow-untrusted               # RAM install; a reboot undoes it
+pnpm tg dev pack --dir=mods-external/flightsim             # out/tinkerglass-mod.zip, as it is released
 ```
+
+[The patch](patches/tinkerglass-ui-frame.patch) is the same for the older tinkerglass `4baec71d`, where `pnpm tg` is `./tg`.
 
 ## License
 

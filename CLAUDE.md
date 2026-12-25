@@ -17,6 +17,8 @@ This repository lives in `mods-external/flightsim` of a tinkerglass checkout and
 | `tools/shots.sh [scan]` | the README's pictures (skill `readme-shots`) |
 | `(cd ../.. && ./tg logs --mod=flightsim)` | its log |
 
+A tinkerglass newer than 0.4.0 has no `./tg`: there it is `pnpm tg`. The scripts in `tools/` find either.
+
 ## Rules
 
 - A change to a course, the land or the flight must leave the autopilot able to fly every course: `tools/test.sh every`.
@@ -28,6 +30,14 @@ This repository lives in `mods-external/flightsim` of a tinkerglass checkout and
 - A new setting goes into `mod.json` and `settings()` in `src/main.c`, and counts from the next start of the sim.
 - Moved gates end the best laps kept on that course: say so.
 - Behaviour a pilot notices goes into the README; the version in `mod.json` goes up with each release.
+
+## Releasing
+
+- Only when asked: a pushed tag `v<version of mod.json>` makes `.github/workflows/ci.yml` publish the release and
+  announce it to the public catalog. Try it before with `pnpm tg dev pack --dir=mods-external/flightsim` in tinkerglass.
+- The GitHub repository needs the topic `tinkerglass-mod`, or the catalog refuses the release.
+- The workflow is pinned to a tinkerglass commit, which decides the SDK of the release: goggles with an older
+  tinkerglass cannot install it.
 
 ## Style
 

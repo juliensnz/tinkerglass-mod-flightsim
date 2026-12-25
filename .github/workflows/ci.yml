@@ -1,0 +1,23 @@
+name: Build and release
+# Both jobs build with the tinkerglass commit they are pinned to. It has to have tg_ui_frame_get: until
+# tinkerglass-org/tinkerglass#333 is merged that is the pull request's own commit, in a fork. Before the first release
+# tag, change both to tinkerglass-org/tinkerglass at a commit that has it.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref_type != 'tag'
+    uses: juliensnz/tinkerglass/.github/workflows/mod-build.yaml@760551fa3a9908ed3e4f7f091b2b34a6b618d161
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: juliensnz/tinkerglass/.github/workflows/mod-release.yml@760551fa3a9908ed3e4f7f091b2b34a6b618d161

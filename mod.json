@@ -6,7 +6,7 @@
   "version": "0.10.0",
   "summary": "A small FPV simulator on the goggles, flown with your ExpressLRS radio over Wi-Fi.",
   "description": "Fly a freestyle quad through seven races, from an easy field to city streets, a canyon and a yard of moving obstacles, on the goggles alone: no PC and no cable. Or, on the same courses: shoot down waves of drones, land on ten floating pads, chase a car, or just fly. The sticks come from the radio's ExpressLRS module (ESP32-based, 3.4.0 or later) over its own Wi-Fi joystick. Join the module's Wi-Fi with the Network mod, start Wi-Fi on the module, open Flight Sim. Betaflight itself holds the quad, or a simpler model does. Acro or angle mode, lap and gate times with your best laps kept, a ghost of the best one and medals to win, adjustable rates, camera angle and field of view.",
-  "images": ["docs/screenshots/canyon.jpg", "docs/screenshots/towers.jpg"],
+  "images": ["docs/screenshots/canyon.jpg", "docs/screenshots/towers.jpg", "docs/screenshots/downtown.jpg", "docs/screenshots/shooter-1.jpg", "docs/screenshots/landing.jpg", "docs/screenshots/chase.jpg"],
   "authors": [{ "name": "Julien Sanchez", "github": "https://github.com/juliensnz" }],
   "license": "AGPL-3.0-or-later",
   "links": {

@@ -24,9 +24,9 @@ for one in "$@"; do
   read -r course game model <<<"$one"
   adb shell "echo $course > $data/last-race; echo ${game:-0} > $data/last-game"
   if [ -n "$radio" ]; then
-    case ${model:-} in 0) ./tg config flightsim model=Betaflight ;; 1) ./tg config flightsim model=Simple ;; esac >/dev/null 2>&1
+    case ${model:-} in 0) tg config flightsim model=Betaflight ;; 1) tg config flightsim model=Simple ;; esac >/dev/null 2>&1
     adb shell "$radio 11" &
   fi
-  ./tg dev open flightsim >/dev/null 2>&1; sleep 9; ./tg dev key BACK >/dev/null 2>&1; wait; sleep 1
+  tg dev open flightsim >/dev/null 2>&1; sleep 9; tg dev key BACK >/dev/null 2>&1; wait; sleep 1
 done
-./tg logs --mod=flightsim 2>&1 | awk -v n="$since" 'substr($1,12,8)>=n' | grep -E "fps|flight model| [EW] flightsim" | cut -c12-190
+tg logs --mod=flightsim 2>&1 | awk -v n="$since" 'substr($1,12,8)>=n' | grep -E "fps|flight model| [EW] flightsim" | cut -c12-190
