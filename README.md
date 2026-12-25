@@ -6,9 +6,9 @@ A small FPV simulator that runs on the goggles, flown with an ExpressLRS radio o
 radio ─► its ExpressLRS module (Wi-Fi mode) ))) UDP, stick positions ))) goggles' Wi-Fi (Network mod) ─► flightsim
 ```
 
-[![Watch the demo on YouTube](https://img.youtube.com/vi/tGE7qOD4a0A/maxresdefault.jpg)](https://youtu.be/tGE7qOD4a0A)
+[![Watch the demo on YouTube](docs/screenshots/video.jpg)](https://youtu.be/mrL9-AzvA2g)
 
-**[Watch the demo on YouTube](https://youtu.be/tGE7qOD4a0A)**: a lap flown on the goggles, then the autopilot in the other races.
+**[Watch the demo on YouTube](https://youtu.be/mrL9-AzvA2g)**: every race and every game in 74 seconds.
 
 | Meadow | Crossover | Downtown |
 |---|---|---|
@@ -18,8 +18,8 @@ radio ─► its ExpressLRS module (Wi-Fi mode) ))) UDP, stick positions ))) gog
 | **Foundry** | | |
 | ![Foundry](docs/screenshots/foundry.jpg) | | |
 
-The video and the pictures were drawn by the sim's own code on a computer, at a steady 60 frames a second. The video is
-of an earlier version, before there were hills.
+The video and the pictures were drawn by the sim's own code on a computer, at a steady 60 frames a second. A script flies
+in the video, with the simple flight model; `tools/video.sh` records it anew.
 
 Besides the races there are, on the same courses: a **shooter** with waves of drones at night, a **landing** challenge, a
 **car chase**, and **free flight** without a clock.
