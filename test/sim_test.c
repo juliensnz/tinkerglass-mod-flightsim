@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The flight, the course and the picture. With an argument it also writes pictures there (%s/view-N.ppm). */
+/* The flight, the course and the picture. Arguments: only "flight" or "picture", and where that also writes its pictures. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,6 +7,7 @@
 #include <time.h>
 
 #include "../src/ground.c"
+#include "../src/land.c"
 #include "../../../device/lib/ui/nv12.h"
 #include "../src/overlay.c"
 #include "../src/race.c"
@@ -56,7 +57,7 @@ static void ground(const world_t *w) {
     run(&s, w, &ACRO, (sticks_t){ .throttle = 0.8f, .arm = 1 }, 1);
     assert(!s.armed && s.landed && !s.crashed);         /* not with the throttle up */
     run(&s, w, &ACRO, (sticks_t){ .arm = 1 }, 1);
-    assert(s.armed && s.landed && len(s.v) < 0.05f && s.p.z == QUAD_R);
+    assert(s.armed && s.landed && len(s.v) < 0.05f && fabsf(s.p.z - QUAD_R) < 0.02f);
     const float hover = throttle_for(G);
     assert(fabsf(thrust_of(hover) - G) < 0.01f && hover > 0.2f && hover < 0.35f);
     run(&s, w, &ACRO, (sticks_t){ .throttle = 0.5f, .arm = 1 }, 0.5f);
@@ -88,8 +89,8 @@ static void course(const world_t *w) {
         for (float d = -2; d <= 2; d += 0.25f) assert(!world_hit(w, mad(g->c, m.f, d), 0.4f, &n));
         assert(world_hit(w, mad(g->c, m.r, g->w / 2 + BAR), QUAD_R, &n) > 0);
         const v3 s = world_spawn(w, i);                 /* where a crash puts the quad */
-        assert(!world_hit(w, v3_of(s.x, s.y, 1), 0.8f, &n));
-        for (float t = 0; t < 60; t += 0.1f) assert(!world_struck(w, t, v3_of(s.x, s.y, 0.3f), 0.3f));
+        assert(!world_hit(w, v3_of(s.x, s.y, s.z + 1 - QUAD_R), 0.8f, &n));
+        for (float t = 0; t < 60; t += 0.1f) assert(!world_struck(w, t, v3_of(s.x, s.y, s.z + 0.2f), 0.3f));
         const float tx = (g->c.x - TRACK_X) / TRACK_M, ty = (g->c.y - TRACK_Y) / TRACK_M;
         assert(tx > 20 && ty > 20 && tx < TRACK - 20 && ty < TRACK - 20);
     }
@@ -114,6 +115,50 @@ static void course(const world_t *w) {
     }
 }
 
+/* The hills: level where something stands, not so steep that one could not land, and firm wherever one comes down */
+static void hills(const world_t *w) {
+    float lo = 0, hi = 0, steep = 0;
+    assert(fabsf(world_ground(w, 0, 0)) < 1e-3f && fabsf(world_ground(w, 0.5f, 1)) < 0.05f);
+    for (int j = 0; j < 180; j += 2)
+        for (int i = 0; i < 180; i += 2) {
+            const float x = (float)i - 115, y = (float)j - 60, z = world_ground(w, x, y);
+            lo = fminf(lo, z);
+            hi = fmaxf(hi, z);
+            steep = fmaxf(steep, hypotf(world_ground(w, x + 0.5f, y) - world_ground(w, x - 0.5f, y), world_ground(w, x, y + 0.5f) - world_ground(w, x, y - 0.5f)));
+            /* what it looks like is where it is */
+            if ((i + j) % 14) continue;
+            const v3 from = v3_of(x + 9, y - 5, z + 40), way = unit(sub(v3_of(x, y, z), from));
+            world_t bare = { .land = w->land };
+            const v3 hit = mad(from, way, world_ray(&bare, from, way, 100));
+            assert(fabsf(hit.z - world_ground(w, hit.x, hit.y)) < 0.03f);
+        }
+    printf("%s: from %.1f to %.1f m, at most %.0f %% steep; ", w->name, (double)lo, (double)hi, (double)steep * 100);
+    assert(hi - lo > 4 && hi - lo < 25 && steep < 0.95f);
+    for (int i = 0; i < w->gates; i++) {
+        const gate_t *g = &w->gate[i];
+        const m3 m = m3_yaw(g->yaw);
+        for (float d = -g->w / 2; d <= g->w / 2 && g->floor - world_ground(w, g->c.x, g->c.y) < 1; d += 0.4f) {
+            const v3 p = mad(g->c, m.r, d);
+            assert(fabsf(world_ground(w, p.x, p.y) - g->floor) < 0.4f);
+        }
+    }
+    /* on a slope: it comes to rest, along it, and takes off again */
+    sim_t s = { 0 };
+    for (int k = 0; k < 40; k++) {
+        const float x = -100 + 4.1f * (float)k, y = 100 - 3.3f * (float)k, z = world_ground(w, x, y);
+        v3 n;
+        if (world_hit(w, v3_of(x, y, z + 1), 3, &n) > 0 || land_up(w->land, x, y).z < 0.86f) continue;
+        sim_reset(&s);
+        s.free = 1;
+        s.p = v3_of(x, y, z + 0.5f);
+        run(&s, w, &ACRO, (sticks_t){ .arm = 1 }, 3);
+        assert(!s.crashed && s.landed && len(s.v) == 0 && hypotf(s.p.x - x, s.p.y - y) < 2);
+        assert(fabsf(s.p.z - world_ground(w, s.p.x, s.p.y) - QUAD_R) < 0.01f && dot(s.m.u, land_up(w->land, s.p.x, s.p.y)) > 0.99f);
+        run(&s, w, &ACRO, (sticks_t){ .arm = 1, .throttle = 0.6f }, 0.6f);
+        assert(!s.landed && s.p.z > world_ground(w, s.p.x, s.p.y) + 0.8f);
+    }
+}
+
 static void crashes(const world_t *w) {
     /* into a gate's post */
     sim_t s = up_there();
@@ -129,6 +174,7 @@ static void flown(int race) {
     world_t w;
     assert(!world_make(&w, race));
     course(&w);
+    hills(&w);
     const tune_t t = SIM_PILOT_TUNE;
     sim_t s = { 0 };
     sim_reset(&s);
@@ -304,8 +350,7 @@ static void picture(const world_t *w, const char *dir) {
     uint32_t *px = calloc(1920 * 1080, 4), *one = calloc(1920 * 1080, 4);
     render_t *r = render_new(4), *alone = render_new(1);
     assert(px && one && r && alone);
-    render_world(r, w);
-    render_world(alone, w);
+    assert(!render_world(r, w) && !render_world(alone, w));
     const m3 level = m3_yaw(0);
     camera_t c = render_camera(v3_of(0, 0, 1.9f), &level, 0, FS_RAD(110));
     draw(r, w, &c, 0, NULL, 0, px, 2);
@@ -321,16 +366,18 @@ static void picture(const world_t *w, const char *dir) {
     overlays(r, w, &c, one, dir);
 
     /* the other races, as their pilot sees them */
-    for (int k = 0; k < world_races(); k++) {
+    for (int k = 0; k < 2 * world_races(); k++) {      /* by day, and by night */
         world_t v;
-        assert(!world_make(&v, k));
-        render_world(r, &v);
+        const int night = k >= world_races();
+        assert(!(night ? world_make_night(&v, k - world_races()) : world_make(&v, k)) && v.night == night);
+        assert(!render_world(r, &v));
         /* the ground close by, all over: room for the grain in every channel, or a pixel turns into another colour */
         for (int y = -60; y < 120; y += 4) {
             uint32_t row[1];
             for (int x = 0; x < 180; x += 5) {
+                const float iz = 0.5f;
                 r->cam.p = v3_of((float)(x - 115), (float)y + 0.5f, 2);
-                lawn(r, row, 0, 1, v3_of(0, 0, -1), v3_of(0, 0, 0));
+                lawn(r, row, &iz, 0, 1, v3_of(0, 0, -1), v3_of(0, 0, 0));
                 for (int c = 0; c < 24; c += 8) assert((row[0] >> c & 255) >= 26 && (row[0] >> c & 255) <= 229);
             }
         }
@@ -341,20 +388,25 @@ static void picture(const world_t *w, const char *dir) {
         for (int i = 0, seen = 0; f.laps < 1; i++) {
             const sticks_t in = sim_autopilot(&f, &v);
             sim_step(&f, &v, &pt, &in);
-            if (i % 1000) continue;
+            if (i % (night ? 4000 : 1000)) continue;
             const camera_t fc = render_camera(f.p, &f.m, FS_RAD(15), FS_RAD(110));
             draw(r, &v, &fc, f.next, mv, world_movers(&v, f.lap, mv), px, 2);
+            if (night) {                                /* dark, but not black: what stands there can be seen */
+                double all = 0;
+                for (int j = 0; j < 1920 * 1080; j++) all += px[j] >> 8 & 255;
+                assert(all / (1920 * 1080) > 12 && all / (1920 * 1080) < 90);
+            }
             if (dir && f.running && ++seen % 2 == 0) { char nm[32]; snprintf(nm, sizeof nm, "race%d", k); write_ppm(dir, nm, seen / 2, px); }
         }
         free(mv);
         world_free(&v);
     }
-    render_world(r, w);
+    assert(!render_world(r, w));
     draw(r, w, &c, 0, NULL, 0, px, 2);
 
     /* the ghost, ahead and leaning */
     world_t quad;
-    assert(!world_quad(&quad));
+    assert(!world_quad(&quad, WORLD_GHOST));
     tri_t *g = malloc((size_t)quad.tris * sizeof *g);
     m3 lean = level;
     turn(&lean, v3_of(-0.4f, 0.3f, 0), 1);
@@ -456,14 +508,18 @@ static void overlays(render_t *r, const world_t *w, const camera_t *c, uint32_t 
 int main(int argc, char **argv) {
     world_t w;
     assert(!world_make(&w, 0) && w.gates == 8 && world_races() == 7);
-    sticks(&w);
-    ground(&w);
-    crashes(&w);
-    for (int i = 0; i < world_races(); i++) flown(i);
-    laps(&w);
-    race_test(&w);
-    sprint();
-    picture(&w, argc > 1 ? argv[1] : NULL);
+    /* the two halves can run at the same time */
+    const int flight = argc < 2 || !strcmp(argv[1], "flight"), seen = argc < 2 || !strcmp(argv[1], "picture");
+    if (flight) {
+        sticks(&w);
+        ground(&w);
+        crashes(&w);
+        for (int i = 0; i < world_races(); i++) flown(i);
+        laps(&w);
+        race_test(&w);
+        sprint();
+    }
+    if (seen) picture(&w, argc > 2 ? argv[2] : NULL);
     world_free(&w);
     return 0;
 }

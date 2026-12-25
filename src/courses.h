@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The races. All start at (0, 0) facing north, and lie within what ground.h's track covers. A gate's yaw is the way it
+/* The races. All start at (0, 0) facing north, are written as if on level
+ * ground (world.c lays hills under them), and lie within what ground.h's track covers. A gate's yaw is the way it
  * is flown, counterclockwise from north: 90 west, 180 south, 270 east. The tests have the autopilot fly each of them. */
 #ifndef FS_COURSES_H
 #define FS_COURSES_H
@@ -27,6 +28,7 @@ typedef struct {
     const mover_t *mover; int movers;
     int trees;
     int sprint, cliffs;         /* from end to end; rocks on both sides of the way */
+    float hills;                /* how high: 1 is some 10 m from the lowest to the highest */
     float medal[3];             /* gold, silver, bronze: seconds; about 0.5, 0.62 and 0.8 of the autopilot's lap */
     theme_t theme;
 } course_t;
@@ -167,18 +169,18 @@ static const mover_t FOUNDRY_MOVERS[] = {
 
 #define COUNT(a) a, (int)(sizeof a / sizeof a[0])
 static const course_t COURSES[] = {
-    { "Meadow", "Easy", "best.lap", COUNT(MEADOW), COUNT(MEADOW_THINGS), NULL, 0, 70, 0, 0, { 13.5f, 16, 21 }, THEME_DAY },
-    { "Crossover", "Medium", "best-crossover.lap", COUNT(CROSSOVER), COUNT(CROSSOVER_THINGS), NULL, 0, 60, 0, 0, { 20, 25, 33 },
+    { "Meadow", "Easy", "best.lap", COUNT(MEADOW), COUNT(MEADOW_THINGS), NULL, 0, 70, 0, 0, 1.0f, { 13.5f, 16, 21 }, THEME_DAY },
+    { "Crossover", "Medium", "best-crossover.lap", COUNT(CROSSOVER), COUNT(CROSSOVER_THINGS), NULL, 0, 60, 0, 0, 1.0f, { 20, 25, 33 },
       { { 212, 222, 226 }, { 66, 132, 190 }, { 92, 142, 84 }, { 168, 140, 104 }, { 0.62f, 0.58f, 0.46f }, { 0.52f, 0.57f, 0.65f } } },
-    { "Downtown", "Medium", "best-downtown.lap", COUNT(DOWNTOWN), COUNT(DOWNTOWN_THINGS), NULL, 0, 10, 1, 0, { 37, 45, 58 },
+    { "Downtown", "Medium", "best-downtown.lap", COUNT(DOWNTOWN), COUNT(DOWNTOWN_THINGS), NULL, 0, 10, 1, 0, 0.9f, { 37, 45, 58 },
       { { 206, 210, 216 }, { 92, 126, 170 }, { 118, 122, 112 }, { 82, 84, 90 }, { 0.62f, 0.57f, 0.46f }, { 0.50f, 0.54f, 0.62f } } },
-    { "Canyon", "Medium", "best-canyon.lap", COUNT(CANYON), COUNT(CANYON_THINGS), NULL, 0, 12, 1, 1, { 31, 39, 50 },
+    { "Canyon", "Medium", "best-canyon.lap", COUNT(CANYON), COUNT(CANYON_THINGS), NULL, 0, 12, 1, 1, 1.2f, { 31, 39, 50 },
       { { 236, 208, 176 }, { 70, 124, 178 }, { 196, 142, 92 }, { 158, 104, 68 }, { 0.76f, 0.58f, 0.36f }, { 0.52f, 0.48f, 0.52f } } },
-    { "Slalom", "Hard", "best-slalom.lap", COUNT(SLALOM), COUNT(SLALOM_THINGS), NULL, 0, 70, 1, 0, { 32, 39, 50 },
+    { "Slalom", "Hard", "best-slalom.lap", COUNT(SLALOM), COUNT(SLALOM_THINGS), NULL, 0, 70, 1, 0, 0.9f, { 32, 39, 50 },
       { { 214, 214, 206 }, { 72, 122, 184 }, { 150, 138, 62 }, { 150, 112, 78 }, { 0.70f, 0.56f, 0.36f }, { 0.50f, 0.53f, 0.60f } } },
-    { "Towers", "Hard", "best-towers.lap", COUNT(TOWERS), COUNT(TOWERS_THINGS), NULL, 0, 45, 0, 0, { 36, 44, 56 },
+    { "Towers", "Hard", "best-towers.lap", COUNT(TOWERS), COUNT(TOWERS_THINGS), NULL, 0, 45, 0, 0, 0.8f, { 36, 44, 56 },
       { { 236, 186, 150 }, { 70, 84, 150 }, { 92, 112, 66 }, { 140, 108, 88 }, { 0.80f, 0.46f, 0.24f }, { 0.48f, 0.46f, 0.60f } } },
-    { "Foundry", "Extreme", "best-foundry.lap", COUNT(FOUNDRY), COUNT(FOUNDRY_THINGS), COUNT(FOUNDRY_MOVERS), 16, 0, 0, { 30, 36, 46 },
+    { "Foundry", "Extreme", "best-foundry.lap", COUNT(FOUNDRY), COUNT(FOUNDRY_THINGS), COUNT(FOUNDRY_MOVERS), 16, 0, 0, 0.7f, { 30, 36, 46 },
       { { 222, 200, 172 }, { 104, 134, 170 }, { 176, 146, 98 }, { 118, 100, 84 }, { 0.72f, 0.56f, 0.38f }, { 0.52f, 0.50f, 0.52f } } },
 };
 #undef COUNT

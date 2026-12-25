@@ -12,15 +12,19 @@
     "http_ms": 1000
   },
   "flightsim": {
-    "$comment": "threads: that draw. The goggles have four Cortex-A55, but DJI's media service keeps one half busy: measured (2026-12-25), 3 draw a frame in 8.3 ms and 4 in 9.7, as all wait for the one that shares its core. stats_ms: how often the frame times go to the log, which is on flash. network_state: the Network mod's state file in the run root (its README), read only to say what is missing. lost_shown_ms: how long a lost link is shown over the flight before the demo returns. race_file: the race flown last, in the mod's data folder, beside each race's best laps (src/courses.h, src/race.c). split_shown_ms: how long a gate's time is shown. slow_fps, slow_times: with the Auto picture, so many half seconds in a row below that rate make the picture smaller.",
+    "$comment": "threads: that draw. The goggles have four Cortex-A55, but DJI's media service keeps one half busy: measured (2026-12-25), 3 draw a frame in 8.3 ms and 4 in 9.7, as all wait for the one that shares its core. stats_ms: how often the frame times go to the log, which is on flash. network_state: the Network mod's state file in the run root (its README), read only to say what is missing. lost_shown_ms: how long a lost link is shown over the flight before the demo returns. race_file: the race flown last, in the mod's data folder, beside each race's best laps (src/courses.h, src/race.c). game_file: the same of the game: race, shooter, landing, car chase, free flight. awake_file: in the mod's run folder, locked by the sim while somebody flies, which keeps the goggles from going to sleep (hook/awake.c). awake_s: that long after the last stick or button. split_shown_ms: how long a gate's time is shown. slow_fps, slow_times: with the Auto picture, so many half seconds in a row below that rate make the picture smaller. calm_ms: not in that time after a start, when the goggles have other things to do.",
     "threads": 3,
     "frame_us": 16667,
     "stats_ms": 60000,
     "network_state": "network/network.state",
     "lost_shown_ms": 5000,
     "race_file": "last-race",
+    "game_file": "last-game",
+    "awake_file": "awake",
+    "awake_s": 300,
     "split_shown_ms": 2500,
     "slow_fps": 57,
-    "slow_times": 4
+    "slow_times": 4,
+    "calm_ms": 3000
   }
 }

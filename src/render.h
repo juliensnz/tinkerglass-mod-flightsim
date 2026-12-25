@@ -13,7 +13,8 @@ typedef struct { v3 p; m3 m; float hfov; } camera_t;    /* hfov in radians */
 /* The quad's camera: tilted up by tilt (radians) */
 camera_t render_camera(v3 p, const m3 *body, float tilt, float hfov);
 
-void render_world(render_t *r, const world_t *w);       /* before the first frame of a race: its track and colours */
+/* before the first frame of a race: its ground and colours; 0, or -1 without memory. w->land has to stay */
+int render_world(render_t *r, const world_t *w);
 render_t *render_new(int threads);                      /* NULL without memory; the caller's thread is one of them */
 void render_free(render_t *r);
 /* Where a picture of RENDER_W x RENDER_H goes: NV12 (BT.709, limited range), and what lies over it, or NULL */
